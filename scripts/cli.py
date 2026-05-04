@@ -366,8 +366,8 @@ def main():
 
     # seed
     p_seed = sub.add_parser("seed", help="Seed DB with default admin user")
-    p_seed.add_argument("--username", default="admin")
-    p_seed.add_argument("--email",    default="admin@constructiq.com")
+    p_seed.add_argument("--username", default="admin12")
+    p_seed.add_argument("--email",    default="admin12@constructiq.com")
     p_seed.add_argument("--fullname", default="System Administrator")
     p_seed.add_argument("--password", default="Admin@1234")
 
