@@ -1,0 +1,542 @@
+# =============================================================================
+#  ConstructIQ – AI-Powered Construction Data Platform
+#  Master Configuration File
+#  Override any value via environment variable: CONSTRUCTIQ__SECTION__KEY=value
+# =============================================================================
+
+app:
+  name: "ConstructIQ"
+  version: "2.0.0"
+  environment: "development"          # development | staging | production
+  debug: false
+  secret_key: "CHANGE_ME_GENERATE_WITH_openssl_rand_hex_32"
+  base_data_lake_path: "./data/lake"
+  log_level: "INFO"
+  log_file: "./logs/constructiq.log"
+  max_upload_size_mb: 500
+
+database:
+  url: "sqlite:///./data/constructiq.db"
+  # url: "postgresql+psycopg2://user:password@localhost:5432/constructiq"
+  pool_size: 10
+  max_overflow: 20
+  pool_pre_ping: true
+  echo_sql: false
+
+jwt:
+  algorithm: "HS256"
+  access_token_expire_minutes: 480   # 8 hours
+  refresh_token_expire_days: 7
+
+api:
+  host: "0.0.0.0"
+  port: 8000
+  reload: false
+  workers: 4
+  cors_origins:
+    - "http://localhost:8501"
+    - "http://localhost:3000"
+    - "http://127.0.0.1:8501"
+
+dashboard:
+  api_base_url: "http://localhost:8000"
+
+# =============================================================================
+# INGESTION ENGINE
+# =============================================================================
+ingestion:
+  supported_extensions:
+    - .pdf
+    - .docx
+    - .doc
+    - .xlsx
+    - .xls
+    - .pptx
+    - .dwg
+    - .dxf
+    - .rvt
+    - .ifc
+    - .jpg
+    - .jpeg
+    - .png
+    - .tiff
+    - .tif
+    - .bmp
+    - .txt
+    - .csv
+    - .zip
+  max_file_size_mb: 500
+  batch_size: 50
+  retry_attempts: 3
+  retry_delay_seconds: 2.0
+  text_extraction_extensions:
+    - .pdf
+    - .docx
+    - .xlsx
+    - .txt
+    - .csv
+  ocr_extensions:
+    - .pdf
+    - .jpg
+    - .jpeg
+    - .png
+    - .tiff
+    - .tif
+    - .bmp
+
+ocr:
+  enabled: true
+  tesseract_cmd: "tesseract"
+  languages: ["eng"]
+  dpi: 300
+  page_limit: 50                     # max pages to OCR per PDF
+
+# =============================================================================
+# AI CLASSIFICATION ENGINE
+# =============================================================================
+ai:
+  summarization_enabled: true
+  summary_max_sentences: 3
+  keyword_top_n: 25
+  classifier_backend: "ensemble"     # rules | ml | ensemble
+  ml_model_path: "./data/models/classifier.pkl"
+  ml_confidence_threshold: 0.55
+  min_text_length_for_ml: 50        # chars; below this, fall back to rules
+
+# =============================================================================
+# SEARCH ENGINE
+# =============================================================================
+search:
+  backend: "whoosh"                  # whoosh | elasticsearch
+  index_dir: "./data/search_index"
+  elasticsearch_url: "http://localhost:9200"
+  elasticsearch_index: "constructiq_files"
+  max_results: 200
+  highlight_max_chars: 300
+  # Semantic search (FAISS) – requires sentence-transformers
+  semantic_search_enabled: false
+  embedding_model: "all-MiniLM-L6-v2"
+  faiss_index_path: "./data/faiss_index"
+
+# =============================================================================
+# VERSIONING
+# =============================================================================
+versioning:
+  hash_algorithm: "sha256"
+  keep_deleted_days: 30              # days before purging soft-deleted records
+  archive_old_versions: true
+
+# =============================================================================
+# RBAC
+# =============================================================================
+permissions:
+  Admin:
+    - upload
+    - view
+    - edit
+    - delete
+    - download
+    - manage_users
+    - manage_roles
+    - view_audit_logs
+    - configure_system
+    - rebuild_index
+  ProjectManager:
+    - upload
+    - view
+    - edit
+    - delete
+    - download
+    - view_audit_logs
+  Engineer:
+    - upload
+    - view
+    - edit
+    - download
+  Viewer:
+    - view
+    - download
+
+# =============================================================================
+# CLASSIFICATION RULES  (config-driven rule engine)
+# =============================================================================
+
+disciplines:
+  Civil:
+    weight: 1.0
+    keywords:
+      - civil
+      - structural
+      - foundation
+      - concrete
+      - rebar
+      - slab
+      - beam
+      - column
+      - footing
+      - soil
+      - excavation
+      - grading
+      - retaining wall
+      - masonry
+      - geotechnical
+      - earthwork
+      - pile
+      - raft
+      - shear wall
+      - load bearing
+    path_keywords:
+      - civil
+      - structural
+      - str
+    extensions: [".dwg", ".dxf", ".rvt", ".ifc"]
+
+  Mechanical:
+    weight: 1.0
+    keywords:
+      - mechanical
+      - pump
+      - piping
+      - compressor
+      - boiler
+      - fan
+      - conveyor
+      - equipment
+      - machinery
+      - generator
+      - diesel
+      - fuel
+    path_keywords:
+      - mechanical
+      - mech
+    extensions: []
+
+  Electrical:
+    weight: 1.0
+    keywords:
+      - electrical
+      - power
+      - cable
+      - switchgear
+      - transformer
+      - panel
+      - circuit
+      - wiring
+      - conduit
+      - lighting
+      - earthing
+      - ups
+      - dg
+      - lv
+      - hv
+      - mdb
+      - smdb
+      - bus bar
+      - breaker
+      - relay
+      - substation
+    path_keywords:
+      - electrical
+      - elec
+      - eee
+    extensions: []
+
+  HVAC:
+    weight: 1.0
+    keywords:
+      - hvac
+      - air conditioning
+      - cooling
+      - heating
+      - chilled water
+      - ductwork
+      - vrf
+      - vrv
+      - ahu
+      - fcu
+      - fresh air
+      - exhaust
+      - ventilation
+      - chiller
+      - cooling tower
+      - refrigerant
+    path_keywords:
+      - hvac
+      - mep
+      - ac
+    extensions: []
+
+  Plumbing:
+    weight: 1.0
+    keywords:
+      - plumbing
+      - sanitary
+      - drainage
+      - sewage
+      - water supply
+      - pipe
+      - fixture
+      - valve
+      - tank
+      - sump
+      - manhole
+      - fire fighting
+      - sprinkler
+      - hydrant
+      - riser
+      - stp
+      - wtp
+      - overhead tank
+    path_keywords:
+      - plumbing
+      - phd
+      - sanitary
+    extensions: []
+
+project_types:
+  Residential:
+    keywords:
+      - residential
+      - villa
+      - bungalow
+      - house
+      - row house
+      - township
+      - independent house
+      - duplex
+    path_keywords: [residential, villa, housing]
+
+  Commercial:
+    keywords:
+      - commercial
+      - office
+      - retail
+      - mall
+      - showroom
+      - warehouse
+      - industrial
+      - factory
+      - it park
+      - tech park
+    path_keywords: [commercial, office, retail]
+
+  Apartments:
+    keywords:
+      - apartment
+      - flat
+      - condominium
+      - high rise
+      - multi storey
+      - tower
+      - block
+    path_keywords: [apartment, flat, tower]
+
+  Hotels:
+    keywords:
+      - hotel
+      - resort
+      - hospitality
+      - guest house
+      - service apartment
+      - motel
+    path_keywords: [hotel, resort, hospitality]
+
+  Infrastructure:
+    keywords:
+      - infrastructure
+      - road
+      - bridge
+      - flyover
+      - highway
+      - metro
+      - railway
+      - airport
+      - port
+    path_keywords: [infra, road, bridge]
+
+  Others:
+    keywords: []
+    path_keywords: []
+
+document_categories:
+  Drawings:
+    keywords:
+      - drawing
+      - plan
+      - elevation
+      - section
+      - detail
+      - layout
+      - gfc
+      - good for construction
+      - shop drawing
+      - as built
+      - as-built
+      - sketch
+      - schematic
+    extensions: [".dwg", ".dxf", ".rvt", ".ifc"]
+
+  Reports:
+    keywords:
+      - report
+      - inspection
+      - survey
+      - assessment
+      - analysis
+      - test
+      - lab
+      - quality
+      - qc
+      - ncr
+      - daily
+      - weekly
+      - monthly
+      - progress
+    extensions: []
+
+  Approvals:
+    keywords:
+      - approval
+      - sanction
+      - permit
+      - noc
+      - clearance
+      - certificate
+      - license
+      - authority
+      - submission
+      - approved
+    extensions: []
+
+  Safety:
+    keywords:
+      - safety
+      - hse
+      - health
+      - environment
+      - msds
+      - sop
+      - method statement
+      - risk assessment
+      - hazard
+      - ppe
+      - incident
+      - emergency
+      - toolbox
+      - permit to work
+    extensions: []
+
+  Specifications:
+    keywords:
+      - specification
+      - spec
+      - bq
+      - bill of quantities
+      - boq
+      - tender
+      - scope of work
+      - technical
+      - standard
+      - code
+    extensions: []
+
+  Contracts:
+    keywords:
+      - contract
+      - agreement
+      - purchase order
+      - po
+      - work order
+      - subcontract
+      - loi
+      - letter of intent
+      - nda
+      - mou
+    extensions: []
+
+  Correspondence:
+    keywords:
+      - letter
+      - memo
+      - email
+      - rfi
+      - rfq
+      - submittal
+      - transmittal
+      - minutes
+      - mom
+    extensions: []
+
+  FinalDraft:
+    keywords:
+      - final
+      - draft
+      - revision
+      - rev
+      - issue
+      - for approval
+      - ifa
+      - ifc
+      - ifd
+    extensions: []
+
+phases:
+  Planning:
+    keywords:
+      - planning
+      - concept
+      - feasibility
+      - schematic
+      - preliminary
+      - pre-design
+      - dpr
+      - master plan
+    path_keywords: [planning, concept, pre]
+
+  Design:
+    keywords:
+      - design
+      - detailed design
+      - dd
+      - engineering
+      - calculation
+      - analysis
+      - model
+    path_keywords: [design, dd]
+
+  Procurement:
+    keywords:
+      - procurement
+      - tender
+      - bidding
+      - rfq
+      - purchase
+      - vendor
+      - supplier
+      - material
+    path_keywords: [procurement, tender, purchase]
+
+  Execution:
+    keywords:
+      - execution
+      - construction
+      - site
+      - works
+      - erection
+      - installation
+      - commissioning
+      - progress
+    path_keywords: [execution, construction, site]
+
+  Completion:
+    keywords:
+      - completion
+      - handover
+      - as-built
+      - close out
+      - punchlist
+      - defect
+      - warranty
+      - operation
+      - maintenance
+    path_keywords: [completion, handover, closeout]
