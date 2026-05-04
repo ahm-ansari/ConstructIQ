@@ -1,0 +1,1 @@
+HVAC air handling unit AHU schedule Tower B. Chilled water system 7/12 degree C. FCU fan coil unit list floor-wise. VRF system outdoor units rooftop. Ductwork GI rectangular 1.5mm as per SMACNA standard. Fresh air ventilation 10 ACH.
