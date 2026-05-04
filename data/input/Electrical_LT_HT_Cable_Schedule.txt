@@ -1,0 +1,1 @@
+Electrical LV HV cable routing schedule. 11kV HT cable XLPE armoured 240 sqmm from substation to MDB. LT cable 4 core 150 sqmm aluminium conductor PVC. Cable tray ladder type 600mm wide GI hot dip galvanised. Bus bar 630A rating.
