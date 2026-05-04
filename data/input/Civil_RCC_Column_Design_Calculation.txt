@@ -1,0 +1,1 @@
+Civil structural RCC column design calculation for G+10 residential apartment. IS 456 concrete M30 grade. Axial load 1800 kN. Column 450x600mm. Fe415 steel 8T20 main bars 2L8 ties at 150mm spacing. Slenderness ratio check satisfied.
