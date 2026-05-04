@@ -1,0 +1,1 @@
+Electrical panel MDB distribution board layout Level 3. LV switchgear 415V 50Hz. Cable schedule feeder circuits 630A incomer MCCB. Earthing as per IS 3043. Emergency lighting UPS backed 2hr autonomy. DG set 500kVA synchronisation panel.
