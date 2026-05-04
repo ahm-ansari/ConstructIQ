@@ -1,0 +1,1 @@
+HVAC cooling load calculation as per ASHRAE 2017 handbook. Sensible heat gain roof 45 W/sqm. Solar through glass 150 W/sqm. Occupancy 0.1 person/sqm. Total cooling load 280 TR chiller plant. Coefficient of performance COP 5.6. Chilled water pump 22 kW condenser water pump 18.5 kW.
